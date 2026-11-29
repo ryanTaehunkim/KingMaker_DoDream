@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bat
   description: "\uBABD\uB465\uC774\n\uACF5\uACA9\uB825 +25\n\uC0AC\uAC70\uB9AC +10"
-  prefab: {fileID: 0}
+  prefab: {fileID: 7583087386865316003, guid: 8a8ef06c6ac8ca34a86bd71ab83b53ed, type: 3}
   category: 2
   attackDamage: 25
   attackDistance: 10

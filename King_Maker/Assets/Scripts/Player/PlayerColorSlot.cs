@@ -64,4 +64,12 @@ public class PlayerSlotId : NetworkBehaviour
         if (index < 0 || index >= colorMaterials.Length) return;
         bodyRenderer.sharedMaterial = colorMaterials[index];
     }
+    public Material GetMaterial()
+    {
+        if (IsOwner)
+        {
+            return colorMaterials[slot.Value];
+        }
+        return null;
+    }
 }

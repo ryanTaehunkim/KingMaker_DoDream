@@ -571,6 +571,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3922403146654940420}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2882920855618027346
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3076170044778964905}
+  m_Layer: 0
+  m_Name: HandSocketR
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3076170044778964905
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2882920855618027346}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7313129581142513104}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3082897434581769053
 GameObject:
   m_ObjectHideFlags: 0
@@ -1232,6 +1263,7 @@ Transform:
   - {fileID: 1403343373748284782}
   - {fileID: 2705463685307978233}
   - {fileID: 8699016077288323418}
+  - {fileID: 3076170044778964905}
   m_Father: {fileID: 4633999773297388535}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4346242523547845866
@@ -1946,7 +1978,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e343287e140dfde49b43e38933a4c21b, type: 2}
+  - {fileID: 2100000, guid: a86da15ca23dd9e4f93449a6a5357207, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2184,7 +2216,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: 0af78f88289b0ea4cb2b29a389c7b612, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
-  m_ApplyRootMotion: 1
+  m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -2758,6 +2790,7 @@ GameObject:
   - component: {fileID: 2982283518457092610}
   - component: {fileID: 4908621680717352016}
   - component: {fileID: 8051301346981778197}
+  - component: {fileID: 309530491377392339}
   m_Layer: 6
   m_Name: Player5
   m_TagString: Untagged
@@ -2850,7 +2883,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHandHolder
   ShowTopMostFoldoutHeaderGroup: 1
-  handSocket: {fileID: 0}
+  handSocket: {fileID: 3076170044778964905}
 --- !u!114 &1688603326842764661
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2972,9 +3005,9 @@ MonoBehaviour:
   SyncPositionX: 1
   SyncPositionY: 1
   SyncPositionZ: 1
-  SyncRotAngleX: 1
+  SyncRotAngleX: 0
   SyncRotAngleY: 1
-  SyncRotAngleZ: 1
+  SyncRotAngleZ: 0
   SyncScaleX: 0
   SyncScaleY: 0
   SyncScaleZ: 0
@@ -3061,7 +3094,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   knockbackDecay: 8
-  animator: {fileID: 0}
+  animator: {fileID: 5065681686217669642}
   isMoving: 0
 --- !u!114 &4351522212837463261
 MonoBehaviour:
@@ -3135,7 +3168,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerGhostState
   ShowTopMostFoldoutHeaderGroup: 1
   bodyRenderers:
-  - {fileID: 0}
+  - {fileID: 2394972666059203453}
+  - {fileID: 7277748380744295852}
+  - {fileID: 3451719925423468294}
+  deathBody: {fileID: 7899986218342405102, guid: 76e3e3f5019dc52428004fe2f2260d99, type: 3}
   ghostSpeed: 45
 --- !u!114 &8051301346981778197
 MonoBehaviour:
@@ -3149,6 +3185,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32b9b7786b463c2489db1e110f80322a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerGhostVision
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &309530491377392339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8973122577722607326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07cf5b353d24ee141bc7cade8a5ed04d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageEffect
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &9043132046440380492
 GameObject:

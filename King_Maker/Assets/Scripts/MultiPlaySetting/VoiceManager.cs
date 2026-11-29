@@ -12,7 +12,7 @@ public class VoiceManager : MonoBehaviour
     //voice준비 됐는지
     public bool IsReady { get; private set; }
     //현재 음성모드
-    private enum VoiceMode { None, All, Proximity }
+    private enum VoiceMode { None, All, Proximity , Death }
     private VoiceMode currentMode = VoiceMode.None;
     //현재 채널명
     private string currentChannel = "";
@@ -96,6 +96,7 @@ public class VoiceManager : MonoBehaviour
         if (flow == null || !flow.IsSpawned) return VoiceMode.None;
         if (gameTimeManager == null || !gameTimeManager.IsSpawned) return VoiceMode.None;
 
+        if (IsLocalPlayerDead()) return VoiceMode.Death;
         //게임 시작 전 로비
         if (!flow.HasGameStarted.Value) return VoiceMode.All;
 
@@ -117,7 +118,15 @@ public class VoiceManager : MonoBehaviour
     }
 
     //모드 변경
+    private bool IsLocalPlayerDead()
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm == null || nm.LocalClient == null || nm.LocalClient.PlayerObject == null)
+            return false;
 
+        var state = nm.LocalClient.PlayerObject.GetComponent<PlayerStateList>();
+        return state != null && !state.isAlive.Value;
+    }
     private async void SwitchMode(VoiceMode wanted)
     {
         isBusy = true;
@@ -149,6 +158,12 @@ public class VoiceManager : MonoBehaviour
                     AudioFadeModel.InverseByDistance);
 
                 await VivoxService.Instance.JoinPositionalChannelAsync(name, ChatCapability.AudioOnly, props);
+                currentChannel = name;
+            }
+            else if (wanted == VoiceMode.Death)
+            {
+                string name = GetSessionId() + "_dead";
+                await VivoxService.Instance.JoinGroupChannelAsync(name, ChatCapability.AudioOnly);
                 currentChannel = name;
             }
             currentMode = wanted;

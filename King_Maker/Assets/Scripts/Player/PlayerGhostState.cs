@@ -6,6 +6,7 @@ public class PlayerGhostState : NetworkBehaviour
     [Header("숨길 대상")]
     [SerializeField] private Renderer[] bodyRenderers;
     private Transform showObj;
+    [SerializeField] private NetworkObject deathBody;
     private Transform nameTag;
     [Header("영혼 이동")]
     [SerializeField] private float ghostSpeed = 45f;
@@ -44,6 +45,8 @@ public class PlayerGhostState : NetworkBehaviour
     private void OnAliveChanged(bool oldValue, bool newValue)
     {
         ApplyGhost(!newValue);
+        if (IsServer && !newValue)
+            CreateDeathBody();
     }
 
     private void ApplyGhost(bool ghost)
@@ -61,5 +64,19 @@ public class PlayerGhostState : NetworkBehaviour
         Transform text = transform.Find("NameTagAnchor/Text (TMP)");
         text.gameObject.layer = ghost ? LayerMask.NameToLayer("Ghost") : originalLayer;
         gameObject.layer = ghost ? LayerMask.NameToLayer("Ghost") : originalLayer;
+    }
+    private void CreateDeathBody()
+    {
+        NetworkObject body = Instantiate(
+        deathBody,
+        transform.position,
+        transform.rotation);
+
+        body.Spawn();
+        if (TryGetComponent(out PlayerSlotId slotId) &&
+        body.TryGetComponent(out DeathBodyColor bodyColor))
+        {
+            bodyColor.slot.Value = slotId.slot.Value;
+        }
     }
 }
