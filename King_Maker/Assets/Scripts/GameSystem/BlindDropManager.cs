@@ -70,6 +70,18 @@ public class BlindDropManager : NetworkBehaviour
     [SerializeField] private Button participateButton;
     [SerializeField] private Button foldButton;
     [SerializeField] private TMP_Text choiceStatusText;
+    [Header("UI - 참가 여부 제한시간 바 (선택)")]
+    [Tooltip("참가/폴드 선택 단계에서만 줄어드는 바. 비워두면 바는 표시하지 않는다.")]
+    [SerializeField] private Slider choiceTimerBar;
+    [Tooltip("바의 Fill 이미지. 연결하면 남은 시간이 적을 때 색이 바뀐다. 비워도 된다.")]
+    [SerializeField] private Image choiceTimerFill;
+    [SerializeField] private Color choiceBarNormalColor = new Color(0.45f, 0.85f, 0.55f);
+    [SerializeField] private Color choiceBarLowColor = new Color(0.95f, 0.25f, 0.25f);
+    [Range(0.05f, 0.9f)]
+    [SerializeField] private float choiceBarLowRatio = 0.3f;
+
+    private bool choiceBarActive;
+    private float choiceBarDuration;
 
     [Header("UI - 시드 포커")]
     [SerializeField] private GameObject seedPokerPanel;
@@ -213,6 +225,7 @@ public class BlindDropManager : NetworkBehaviour
     private void Update()
     {
         UpdateTimerText();
+        UpdateChoiceTimerBar();   // ← 추가
         HandleInvestigationInput();
     }
 
@@ -223,6 +236,45 @@ public class BlindDropManager : NetworkBehaviour
 
         float remain = Mathf.Max(0f, timerEndTime - Time.time);
         timerText.text = Mathf.CeilToInt(remain).ToString();
+    }
+
+    // 참가 여부 선택 단계의 제한시간 바 (남은 시간 비율만큼 줄어든다)
+    private void UpdateChoiceTimerBar()
+    {
+        if (!choiceBarActive || choiceTimerBar == null)
+            return;
+
+        float remain = Mathf.Max(0f, timerEndTime - Time.time);
+        float ratio = choiceBarDuration > 0f
+            ? Mathf.Clamp01(remain / choiceBarDuration)
+            : 0f;
+
+        choiceTimerBar.value = ratio;
+
+        if (choiceTimerFill != null)
+        {
+            choiceTimerFill.color = ratio <= choiceBarLowRatio
+                ? choiceBarLowColor
+                : choiceBarNormalColor;
+        }
+    }
+
+    private void ShowChoiceTimerBar(float duration)
+    {
+        if (choiceTimerBar == null)
+            return;
+
+        choiceBarDuration = duration;
+        choiceBarActive = true;
+
+        choiceTimerBar.minValue = 0f;
+        choiceTimerBar.maxValue = 1f;
+        choiceTimerBar.value = 1f;
+
+        if (choiceTimerFill != null)
+            choiceTimerFill.color = choiceBarNormalColor;
+
+        choiceTimerBar.gameObject.SetActive(true);
     }
 
     // =========================================================
@@ -1115,6 +1167,7 @@ public class BlindDropManager : NetworkBehaviour
             case BlindDropStep.Choice:
                 myChoice = -1;
                 SetActiveSafe(choicePanel, true);
+                ShowChoiceTimerBar(duration);   // ← 추가
 
                 bool blocked = false;
                 var localObj = NetworkManager.Singleton?.LocalClient?.PlayerObject;
@@ -1195,6 +1248,10 @@ public class BlindDropManager : NetworkBehaviour
         SetActiveSafe(choicePanel, false);
         SetActiveSafe(seedPokerPanel, false);
         SetActiveSafe(investigationPanel, false);
+
+        choiceBarActive = false;
+        if (choiceTimerBar != null)
+            choiceTimerBar.gameObject.SetActive(false);
 
         StopSeedPokerPresentation();
 

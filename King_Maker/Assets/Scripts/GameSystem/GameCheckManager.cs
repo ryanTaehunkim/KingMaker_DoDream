@@ -1,5 +1,7 @@
 ﻿using Unity.Netcode;
 using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
 
 public enum GameResult
 {
@@ -30,6 +32,10 @@ public class GameCheckManager : NetworkBehaviour
 
     // 게임이 끝난 이유 (result보다 먼저 서버에서 값을 넣는다)
     public NetworkVariable<GameEndReason> endReason = new NetworkVariable<GameEndReason>(GameEndReason.None, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    // 대기 씬으로 돌아가기를 요청한 플레이어 (서버 전용)
+    private readonly HashSet<ulong> returnRequests = new HashSet<ulong>();
+    private bool isReturning;
 
     [SerializeField] private int kingGrade;
     [SerializeField] private int citizenLossCount;
@@ -89,6 +95,7 @@ public class GameCheckManager : NetworkBehaviour
         if (!IsServer)
             return;
 
+        returnRequests.Clear();   // ← 추가
         endReason.Value = GameEndReason.None;
         result.Value = GameResult.None;
 
@@ -183,5 +190,73 @@ public class GameCheckManager : NetworkBehaviour
         endReason.Value = reason;
         result.Value = finalResult;
         MissionManager.Instance?.ServerEndDay();
+    }
+
+    // =========================================================
+    // 게임 종료 후 대기 씬 복귀
+    // =========================================================
+
+    // GameResultUI의 버튼이 호출한다 (각 플레이어 PC에서)
+    public void RequestReturnToWaitingRoom()
+    {
+        if (!IsSpawned)
+            return;
+
+        RequestReturnToWaitingRoomRpc();
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void RequestReturnToWaitingRoomRpc(RpcParams rpcParams = default)
+    {
+        // 게임이 끝난 뒤에만 받는다
+        if (result.Value == GameResult.None || isReturning)
+            return;
+
+        ulong sender = rpcParams.Receive.SenderClientId;
+        returnRequests.Add(sender);
+
+        // 호스트가 눌렀으면 바로 이동
+        bool hostPressed = sender == NetworkManager.ServerClientId;
+
+        // 접속한 모든 플레이어가 눌렀어도 이동
+        bool everyonePressed = true;
+        foreach (ulong id in NetworkManager.ConnectedClientsIds)
+        {
+            if (!returnRequests.Contains(id))
+            {
+                everyonePressed = false;
+                break;
+            }
+        }
+
+        if (hostPressed || everyonePressed)
+            StartCoroutine(ReturnToWaitingRoomRoutine());
+    }
+
+    private IEnumerator ReturnToWaitingRoomRoutine()
+    {
+        isReturning = true;
+
+        if (MultiplayerSessionManager.Instance == null)
+        {
+            Debug.LogError("[GameCheckManager] MultiplayerSessionManager가 없습니다. MainMenu 씬에서 시작해 주세요.");
+            isReturning = false;
+            yield break;
+        }
+
+        // Game 씬 플레이어 제거 (대기 씬에서 PlayerSpawnManager가 새로 스폰한다)
+        List<NetworkClient> clients = new List<NetworkClient>(NetworkManager.ConnectedClientsList);
+
+        foreach (NetworkClient client in clients)
+        {
+            NetworkObject playerObject = client.PlayerObject;
+
+            if (playerObject != null && playerObject.IsSpawned)
+                playerObject.Despawn(true);
+        }
+
+        yield return null;
+
+        MultiplayerSessionManager.Instance.ReturnToWaitingRoom();
     }
 }

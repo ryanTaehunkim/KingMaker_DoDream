@@ -33,6 +33,13 @@ public class GameResultUI : MonoBehaviour
     [Tooltip("비워두면 게임을 종료합니다. 씬 이름을 적으면 방을 나간 뒤 그 씬으로 이동합니다.")]
     [SerializeField] private string menuSceneName = "";
 
+    [Header("나가기 버튼 - 대기 씬 복귀")]
+    [Tooltip("켜면 버튼을 눌렀을 때 대기 씬으로 돌아갑니다. (전원이 누르거나 호스트가 누르면 이동)")]
+    [SerializeField] private bool returnToWaitingRoom = true;
+    [SerializeField] private string waitingMessage = "다른 플레이어를 기다리는 중...";
+
+    private bool returnRequested;   
+
     private bool shown;
 
     [Header("암전 연출")]
@@ -171,7 +178,7 @@ public class GameResultUI : MonoBehaviour
             reasonText.text = GetReasonText(reason);
 
         if (leaveButton != null)
-            leaveButton.interactable = true;
+            leaveButton.interactable = !returnRequested;
     }
 
     private void HidePanel()
@@ -225,6 +232,24 @@ public class GameResultUI : MonoBehaviour
 
     private async void OnLeaveClicked()
     {
+        // 대기 씬 복귀: 서버에 요청만 보내고, 실제 이동은 서버가 한다
+        if (returnToWaitingRoom && GameCheckManager.Instance != null)
+        {
+            returnRequested = true;
+
+            if (leaveButton != null)
+            {
+                leaveButton.interactable = false;
+
+                TMP_Text label = leaveButton.GetComponentInChildren<TMP_Text>();
+                if (label != null && !NetworkManager.Singleton.IsServer)
+                    label.text = waitingMessage;
+            }
+
+            GameCheckManager.Instance.RequestReturnToWaitingRoom();
+            return;
+        }
+
         if (leaveButton != null)
             leaveButton.interactable = false;
 

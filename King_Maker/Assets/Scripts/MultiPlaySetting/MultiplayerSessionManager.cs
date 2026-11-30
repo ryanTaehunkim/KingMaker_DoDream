@@ -428,6 +428,34 @@ public class MultiplayerSessionManager : MonoBehaviour
             );
     }
 
+    // 게임이 끝난 뒤 대기 씬으로 돌아갈 때 (GameCheckManager가 호출, 서버에서만 동작)
+    public void ReturnToWaitingRoom()
+    {
+        if (NetworkManager.Singleton == null ||
+            !NetworkManager.Singleton.IsServer)
+        {
+            SetError("Only the Host can return to the waiting room.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(waitingSceneName))
+        {
+            SetError("Waiting Scene Name이 비어 있습니다.");
+            return;
+        }
+
+        GameplayStartRequested = false;
+
+        Debug.Log($"[Multiplayer] Returning to waiting room: {waitingSceneName}");
+
+        NetworkManager.Singleton
+            .SceneManager
+            .LoadScene(
+                waitingSceneName,
+                LoadSceneMode.Single
+            );
+    }
+
     // =========================================================
     // Leave Room
     // =========================================================

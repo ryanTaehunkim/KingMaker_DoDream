@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Vivox;
@@ -36,10 +36,26 @@ public class VoiceManager : MonoBehaviour
 
     private void Awake()
     {
+        // 대기씬 → Game 씬으로 넘어가도 하나만 유지 (중복 생성된 것은 삭제)
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
     private async void Start()
     {
+        // 중복으로 만들어져 삭제 예정인 오브젝트는 Vivox 초기화를 하지 않는다
+        if (Instance != this) return;
 
         gameTimeManager = FindFirstObjectByType<GameTimeManager>();
 
@@ -92,11 +108,19 @@ public class VoiceManager : MonoBehaviour
     
     private VoiceMode GetWantedMode()
     {
+        // 대기씬: 전체 음성 (게임 시작 전에 다 같이 대화)
+        if (WaitingRoomManager.Instance != null && WaitingRoomManager.Instance.IsSpawned)
+            return VoiceMode.All;
+
         var flow = GameFlowManager.Instance;
         if (flow == null || !flow.IsSpawned) return VoiceMode.None;
+
+        // 씬이 바뀌면 이전 GameTimeManager가 사라지므로 다시 찾는다
+        if (gameTimeManager == null)
+            gameTimeManager = FindFirstObjectByType<GameTimeManager>();
+
         if (gameTimeManager == null || !gameTimeManager.IsSpawned) return VoiceMode.None;
 
-        if (IsLocalPlayerDead()) return VoiceMode.Death;
         //게임 시작 전 로비
         if (!flow.HasGameStarted.Value) return VoiceMode.All;
 
