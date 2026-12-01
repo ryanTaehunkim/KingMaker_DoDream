@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -38,8 +39,13 @@ public class InputManager : MonoBehaviour
     public static bool putDownPressed;
     private InputAction putDownAction;
 
+    public static bool mapPressed;
+    private InputAction mapAction;
     
+   
 
+
+    
     private void Awake()
     {
     
@@ -56,12 +62,14 @@ public class InputManager : MonoBehaviour
         attackAction = playerInput.actions["Attack"];
         interactAction = playerInput.actions["Interact"];
         putDownAction = playerInput.actions["PutDown"];
+        mapAction = playerInput.actions["Map"];
 
 
     }
 
     private void Update()
     {
+
         // 미니게임 등으로 플레이어 입력이 잠긴 동안에는 값을 갱신하지 않는다
         if (playerInput.currentActionMap != null && !playerInput.currentActionMap.enabled) return;
 
@@ -75,6 +83,7 @@ public class InputManager : MonoBehaviour
         interactPressed = interactAction.WasPressedThisFrame();
         interactIsHeld = interactAction.IsPressed();
         putDownPressed = putDownAction.WasPressedThisFrame();
+        mapPressed = mapAction.WasPressedThisFrame();
     }
 
     public static void ActivatePlayerControls()
@@ -101,5 +110,8 @@ public class InputManager : MonoBehaviour
         sprintHeld = false;
         attackPressed = false;
         interactPressed = false;
+        mapPressed = false;
+
     }
+
 }
