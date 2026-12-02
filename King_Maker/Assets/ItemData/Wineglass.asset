@@ -15,7 +15,7 @@ MonoBehaviour:
   itemName: "\uC640\uC778\uC794"
   description: "\uBBF8\uC158\uC6A9 \uC640\uC778\uC794"
   prefab: {fileID: 6511010173568261770, guid: 9662cda7139b58445bab5aa45a73f27f, type: 3}
-  category: 2
+  category: 1
   attackDamage: 0
   attackDistance: 0
   itemId: itemid

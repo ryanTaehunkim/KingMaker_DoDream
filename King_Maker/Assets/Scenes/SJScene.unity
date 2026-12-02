@@ -2248,6 +2248,87 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamagedScreenEffect
   hurtScreenUI: {fileID: 1551982713}
   duration: 0.3
+--- !u!1001 &1854380260
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 200.00002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 199.99998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 199.99995
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.7800002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.63
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 11.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.22129206
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.24365765
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.67158765
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.66380036
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -91.919
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -51.606018
+      objectReference: {fileID: 0}
+    - target: {fileID: 2328623577751704445, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561913890640247805, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_Name
+      value: Knife
+      objectReference: {fileID: 0}
+    - target: {fileID: 7710292732738675076, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7710292732738675076, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1673729969
+      objectReference: {fileID: 0}
+    - target: {fileID: 7710292732738675076, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
+      propertyPath: InScenePlacedSourceGlobalObjectIdHash
+      value: 2759177902
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7d19579880402b1438eeab0c2df160ad, type: 3}
 --- !u!1 &1975741807
 GameObject:
   m_ObjectHideFlags: 0
@@ -5316,5 +5397,6 @@ SceneRoots:
   - {fileID: 885761021}
   - {fileID: 356918546}
   - {fileID: 5239242709600071483}
+  - {fileID: 1854380260}
   - {fileID: 1410469512}
   - {fileID: 2634338474632936518}
