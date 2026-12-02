@@ -46,6 +46,14 @@ public class VentInteractable : MonoBehaviour, IInteractable
     [Tooltip("비워두면 같은 오브젝트의 ToiletController를 자동으로 사용")]
     [SerializeField] private ToiletController toiletController;
 
+    [Tooltip("물 내리는 소리를 이 시간(초)만 재생하고 끊는다. 0이면 자르지 않고 끝까지 재생.")]
+    [SerializeField] private float flushSoundDuration = 2f;
+    [Tooltip("소리가 끊기기 전 서서히 작아지는 시간(초)")]
+    [SerializeField] private float flushSoundFadeOut = 0.5f;
+
+    private Coroutine flushSoundRoutine;
+    private AudioSource flushAudioSource;
+
     [Header("UI")]
     [Tooltip("한글이 깨질 때만 지정. 비워두면 씬의 기존 TMP 텍스트 폰트를 사용")]
     [SerializeField] private TMP_FontAsset uiFont;
@@ -82,6 +90,12 @@ public class VentInteractable : MonoBehaviour, IInteractable
     private void OnDisable()
     {
         allVents.Remove(this);
+
+        if (flushSoundRoutine != null)
+        {
+            StopCoroutine(flushSoundRoutine);
+            flushSoundRoutine = null;
+        }
 
         // 이동 도중 오브젝트가 사라져도 다른 변기가 영원히 막히지 않도록
         if (runningHere)
@@ -363,6 +377,7 @@ public class VentInteractable : MonoBehaviour, IInteractable
     }
 
     // 물 내리는 애니메이션 + 소리 (출발하는 변기에서 재생)
+    // 물 내리는 애니메이션 + 소리 (출발하는 변기에서 재생)
     private void PlayFlush()
     {
         if (toiletController == null)
@@ -371,5 +386,54 @@ public class VentInteractable : MonoBehaviour, IInteractable
         // 애니메이션 끝 이벤트가 빠져 있어 isFlushing이 true로 남아도 다시 재생되도록 먼저 초기화
         toiletController.CancelFlush();
         toiletController.Flush();
+
+        // 소리를 지정한 시간만 재생하고 자른다
+        if (flushSoundDuration > 0f)
+        {
+            if (flushSoundRoutine != null)
+                StopCoroutine(flushSoundRoutine);
+
+            flushSoundRoutine = StartCoroutine(CutFlushSoundRoutine());
+        }
+    }
+
+    // flushSoundDuration초 뒤에 소리를 멈춘다 (마지막 구간은 서서히 줄임)
+    private IEnumerator CutFlushSoundRoutine()
+    {
+        // 변기와 같은 오브젝트(또는 자식)의 AudioSource를 찾는다
+        if (flushAudioSource == null)
+            flushAudioSource = GetComponentInChildren<AudioSource>();
+
+        if (flushAudioSource == null)
+        {
+            flushSoundRoutine = null;
+            yield break;
+        }
+
+        AudioSource source = flushAudioSource;
+        float originalVolume = source.volume;
+
+        float fade = Mathf.Min(flushSoundFadeOut, flushSoundDuration);
+        float holdTime = flushSoundDuration - fade;
+
+        if (holdTime > 0f)
+            yield return new WaitForSeconds(holdTime);
+
+        float t = 0f;
+
+        while (t < fade && source != null)
+        {
+            t += Time.deltaTime;
+            source.volume = Mathf.Lerp(originalVolume, 0f, t / fade);
+            yield return null;
+        }
+
+        if (source != null)
+        {
+            source.Stop();
+            source.volume = originalVolume;   // 다음 재생을 위해 볼륨 복구
+        }
+
+        flushSoundRoutine = null;
     }
 }

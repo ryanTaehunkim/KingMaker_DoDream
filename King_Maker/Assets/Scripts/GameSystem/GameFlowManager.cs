@@ -243,9 +243,14 @@ public class GameFlowManager : NetworkBehaviour
     {
         isStarting = true;
 
-        // 1) 모든 플레이어 화면 암전
-        FadeClientRpc(true, startFadeDuration);
-        yield return new WaitForSeconds(startFadeDuration);
+        // 1) 모든 플레이어 화면 암전 (대기 씬에서 이미 검은 화면으로 넘어왔다면 기다리지 않는다)
+        float fadeWait =
+            (FadeManager.Instance != null && FadeManager.Instance.IsBlack)
+                ? 0f
+                : startFadeDuration;
+
+        FadeClientRpc(true, fadeWait);
+        yield return new WaitForSeconds(fadeWait);
 
         // 2) 이전 결과 초기화 + 역할 배정
         gameCheckManager.ResetResultServer();

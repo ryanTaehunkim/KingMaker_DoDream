@@ -114235,7 +114235,7 @@ MonoBehaviour:
   - {fileID: 1609257792}
   - {fileID: 1551093309}
   autoStartFromWaitingRoom: 1
-  autoStartMinDelay: 1
+  autoStartMinDelay: 0.3
   autoStartMaxWait: 10
   startFadeDuration: 1
   fadeDuration: 0.5
@@ -253985,7 +253985,7 @@ MonoBehaviour:
   m_ActionEvents: []
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
-  m_DefaultActionMap: df70fa95-8a34-4494-b137-73ab6b9c7d37
+  m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
 --- !u!114 &1422933756
@@ -356050,14 +356050,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSpawnManager
   playerPrefab: {fileID: 6132105590161925760, guid: d1407bebd95e71a4f999d93ad9892236, type: 3}
   spawnPoints:
-  - {fileID: 1124799418}
-  - {fileID: 1420421336}
-  - {fileID: 1910751730}
-  - {fileID: 1955862264}
-  - {fileID: 919878720}
-  - {fileID: 1269684307}
-  - {fileID: 1609257792}
-  - {fileID: 1551093309}
+  - {fileID: 2075734992}
+  - {fileID: 896735493}
+  - {fileID: 172878051}
+  - {fileID: 196970819}
+  - {fileID: 2022101086}
+  - {fileID: 1670091087}
+  - {fileID: 2021597639}
+  - {fileID: 402425474}
 --- !u!1 &2035438137
 GameObject:
   m_ObjectHideFlags: 0
