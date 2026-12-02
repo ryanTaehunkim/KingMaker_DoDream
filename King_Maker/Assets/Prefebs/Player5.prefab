@@ -3058,7 +3058,7 @@ CharacterController:
   m_Enabled: 1
   serializedVersion: 3
   m_Height: 2.3
-  m_Radius: 0.5
+  m_Radius: 0.63
   m_SlopeLimit: 45
   m_StepOffset: 1.9
   m_SkinWidth: 0.08
@@ -3172,7 +3172,7 @@ MonoBehaviour:
   - {fileID: 7277748380744295852}
   - {fileID: 3451719925423468294}
   deathBody: {fileID: 7899986218342405102, guid: 76e3e3f5019dc52428004fe2f2260d99, type: 3}
-  ghostSpeed: 45
+  ghostSpeed: 50
 --- !u!114 &8051301346981778197
 MonoBehaviour:
   m_ObjectHideFlags: 0

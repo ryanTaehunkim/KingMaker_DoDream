@@ -3,19 +3,21 @@ using UnityEngine;
 public class MinimapToggleController : MonoBehaviour
 {
     [SerializeField] private GameObject minimapPanel;
-    [SerializeField] private GameTimeManager gameTimeManager;
+    private IMinimapBlocker[] blockers;
 
     private void Awake()
     {
+        
+        blockers = GetComponents<IMinimapBlocker>();
+
         minimapPanel.SetActive(false);
     }
 
     private void Update()
     {
-        if (!IsAvailable())
+        if (IsBlocked())
         {
-            if (minimapPanel.activeSelf)
-                minimapPanel.SetActive(false);
+            if (minimapPanel.activeSelf) minimapPanel.SetActive(false);
             return;
         }
 
@@ -23,22 +25,13 @@ public class MinimapToggleController : MonoBehaviour
             minimapPanel.SetActive(!minimapPanel.activeSelf);
     }
 
-    private bool IsAvailable()
+    private bool IsBlocked()
     {
-        
-            
-        if (gameTimeManager == null || !gameTimeManager.IsSpawned)
-            return false;
+       foreach(IMinimapBlocker blocker in blockers)
+       {
+            if (blocker.IsBlocking) return true;
+       }
 
-        switch (gameTimeManager.currentPhase.Value)
-        {
-            case GameTimeManager.PhaseDay1Field:
-            case GameTimeManager.PhaseDay2Field:
-            case GameTimeManager.PhaseDay3Field:
-            case GameTimeManager.PhaseDay4Final:
-                return true;
-            default:
-                return false;
-        }
+        return false;
     }
 }

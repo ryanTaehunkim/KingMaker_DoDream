@@ -69,7 +69,7 @@ public class FadeManager : MonoBehaviour
     private IEnumerator FadeRoutine(float alpha, float duration, Action onComplete)
     {
         IsFading = true;
-
+        InputManager.DeactivatePlayerControls();
         float startAlpha = fadeImage.color.a;
         float t = 0f;
 
@@ -88,10 +88,11 @@ public class FadeManager : MonoBehaviour
         fadeRoutine = null;
 
         onComplete?.Invoke();
-
+        InputManager.ActivatePlayerControls();
     }
     private IEnumerator FadeOutInRoutine(float outDuration, float holdDuration, float inDuration, Action onBlack, Action onComplete)
     {
+        InputManager.DeactivatePlayerControls();
         yield return FadeRoutine(1f, outDuration, null);
 
         onBlack?.Invoke();
@@ -102,6 +103,7 @@ public class FadeManager : MonoBehaviour
         yield return FadeRoutine(0f, inDuration, null);
 
         onComplete?.Invoke();
+        InputManager.ActivatePlayerControls();
     }
 
     // 씬이 바뀌어도 "검은 화면이었는지"를 기억한다 (대기 씬 → Game 씬 이동 때 사용)

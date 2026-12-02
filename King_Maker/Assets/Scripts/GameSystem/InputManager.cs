@@ -41,11 +41,21 @@ public class InputManager : MonoBehaviour
 
     public static bool mapPressed;
     private InputAction mapAction;
-    
-   
+    // 잠금 여부 조회. playerInput이나 currentActionMap이 없으면 잠글 대상이 없으므로 true
+    public static bool IsPlayerControlsActive
+    {
+        get
+        {
+            if (playerInput == null || playerInput.currentActionMap == null)
+                return true;
+
+            return playerInput.currentActionMap.enabled;
+        }
+    }
 
 
-    
+
+
     private void Awake()
     {
     
