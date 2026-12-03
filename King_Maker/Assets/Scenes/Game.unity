@@ -84768,7 +84768,7 @@ MonoBehaviour:
     fieldDuration: 210
     dropDuration: 90
     investigationDuration: 13
-  - enabled: 0
+  - enabled: 1
     fieldDuration: 240
     dropDuration: 0
     investigationDuration: 0

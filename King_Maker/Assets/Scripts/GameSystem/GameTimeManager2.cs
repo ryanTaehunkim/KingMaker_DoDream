@@ -15,6 +15,11 @@ public class GameTimeManager : NetworkBehaviour
     public const int PhaseFinished = 7;
     public const int PhaseDay1Investigation = 8;   // 1일차 블라인드 드롭 중 정체 조사 구간
     public const int PhaseDay2Investigation = 9;   // 2일차 블라인드 드롭 중 정체 조사 구간
+                                                   // 정체 조사 페이즈인지 (BlindDropManager가 사용)
+    public static bool IsInvestigationPhase(int phase)
+    {
+        return phase == PhaseDay1Investigation || phase == PhaseDay2Investigation;
+    }
 
     [System.Serializable]
     public class DayEntry
@@ -231,9 +236,8 @@ public class GameTimeManager : NetworkBehaviour
             currentDay.Value = phaseList[index].day;
             currentPhase.Value = phaseList[index].phase;
 
-            // 드롭 + 정체 조사는 하나의 타이머(90초)로 보여준다
-            float displayEnd = GetDropBlockEnd(index, phaseEnd);
-            remainingTime.Value = Mathf.Max(0f, displayEnd - elapsed);
+            // 드롭 페이즈와 정체 조사 페이즈는 각각 따로 카운트다운한다
+            remainingTime.Value = Mathf.Max(0f, phaseEnd - elapsed);
         }
 
         if (elapsed >= totalDuration)
@@ -258,32 +262,5 @@ public class GameTimeManager : NetworkBehaviour
         }
         endTime = t;
         return -1;
-    }
-
-    // 드롭 구간에 속한 페이즈인지 (드롭 + 정체 조사)
-    private static bool IsDropBlockPhase(int phase)
-    {
-        return phase == PhaseDay1Drop || phase == PhaseDay2Drop ||
-               phase == PhaseDay1Investigation || phase == PhaseDay2Investigation;
-    }
-
-    // 드롭 구간이면, 같은 날 이어지는 드롭/정체 조사 페이즈가 모두 끝나는 시각을 돌려준다
-    private float GetDropBlockEnd(int index, float phaseEnd)
-    {
-        if (!IsDropBlockPhase(phaseList[index].phase))
-            return phaseEnd;
-
-        float end = phaseEnd;
-
-        for (int j = index + 1; j < phaseList.Count; j++)
-        {
-            if (phaseList[j].day != phaseList[index].day ||
-                !IsDropBlockPhase(phaseList[j].phase))
-                break;
-
-            end += phaseList[j].duration;
-        }
-
-        return end;
     }
 }

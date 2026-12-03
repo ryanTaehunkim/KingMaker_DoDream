@@ -105,6 +105,7 @@ public class BlindDropManager : NetworkBehaviour
     private readonly HashSet<ulong> investigated = new HashSet<ulong>();    // 이미 사용한 사람
     private BlindDropStep serverStep = BlindDropStep.None;
     private Coroutine flowRoutine;
+    private GameTimeManager gameTimeManager;   // 서버에서 페이즈/남은 시간 확인용 (자동으로 찾음)
 
     // ---------- 클라이언트(로컬) 전용 ----------
     private int myChoice = -1;      // -1 미선택 / 0 폴드 / 1 참가
@@ -340,6 +341,46 @@ public class BlindDropManager : NetworkBehaviour
     // 서버: 진행 흐름
     // =========================================================
 
+    // GameTimeManager를 찾아둔다 (Inspector 연결 불필요)
+    private bool EnsureTimeManager()
+    {
+        if (gameTimeManager == null)
+            gameTimeManager = FindFirstObjectByType<GameTimeManager>();
+
+        return gameTimeManager != null && gameTimeManager.IsSpawned;
+    }
+
+    // 정체 조사 페이즈가 시작되기까지 남은 시간. 이미 조사 페이즈면 0
+    private float GetRemainingUntilInvestigation()
+    {
+        if (!EnsureTimeManager())
+            return 0f;
+
+        if (GameTimeManager.IsInvestigationPhase(gameTimeManager.currentPhase.Value))
+            return 0f;
+
+        return gameTimeManager.remainingTime.Value;
+    }
+
+    // 정체 조사 페이즈가 시작될 때까지 대기 (결과창이 남은 시간을 모두 사용)
+    private IEnumerator WaitUntilInvestigationPhase(float fallbackSeconds)
+    {
+        if (!EnsureTimeManager())
+        {
+            yield return new WaitForSeconds(fallbackSeconds);
+            yield break;
+        }
+
+        // 안전장치: 페이즈가 오지 않아도 영원히 막히지 않도록 여유 시간 후 탈출
+        float limit = Time.time + fallbackSeconds + 2f;
+
+        while (Time.time < limit &&
+               !GameTimeManager.IsInvestigationPhase(gameTimeManager.currentPhase.Value))
+        {
+            yield return null;
+        }
+    }
+
     private IEnumerator ServerFlow(int day)
     {
         choices.Clear();
@@ -380,15 +421,20 @@ public class BlindDropManager : NetworkBehaviour
             yield return RunSeedPokerServer(participants, day);
 
         // 5) 결과창 (안내창)
+        // 참가/폴드를 빨리 마치거나 전원 폴드로 일찍 도착했다면,
+        // 정체 조사 페이즈가 시작되기 전까지 남은 시간을 결과창이 전부 사용한다.
         serverStep = BlindDropStep.Result;
+
+        float resultShowTime = Mathf.Max(resultDuration, GetRemainingUntilInvestigation());
+
         foreach (ulong id in GetAliveClientIds())
         {
             ShowResultRpc(
                 BuildPersonalResultText(id, participants.Count),
-                resultDuration,
+                resultShowTime,
                 RpcTarget.Single(id, RpcTargetUse.Temp));
         }
-        yield return new WaitForSeconds(resultDuration);
+        yield return WaitUntilInvestigationPhase(resultShowTime);
 
         // 등급이 0 이하가 된 플레이어의 사망은 여기서 처리하지 않는다.
         // (일차가 넘어갈 때 GameFlowManager가 ServerApplyPendingDeaths()를 호출한다)
@@ -731,14 +777,24 @@ public class BlindDropManager : NetworkBehaviour
 
         Debug.Log($"[BlindDrop] 정체 조사권 대상 {investigators.Count}명");
 
+        // 조사 시간은 GameTimeManager의 정체 조사 페이즈 남은 시간에 맞춘다
+        // (조사 페이즈가 아직 아니면 Inspector의 investigationDuration 사용)
+        float investigationTime = investigationDuration;
+
+        if (EnsureTimeManager() &&
+            GameTimeManager.IsInvestigationPhase(gameTimeManager.currentPhase.Value))
+        {
+            investigationTime = Mathf.Max(0.5f, gameTimeManager.remainingTime.Value);
+        }
+
         // 모두에게 단계 알림 → 그 다음 자격자에게만 조사권 지급
-        SetStep(BlindDropStep.Investigation, investigationDuration, day);
+        SetStep(BlindDropStep.Investigation, investigationTime, day);
 
         foreach (ulong id in investigators)
             GrantInvestigationRpc(RpcTarget.Single(id, RpcTargetUse.Temp));
 
         // 제한 시간 또는 전원 사용 완료까지 대기
-        float end = Time.time + investigationDuration;
+        float end = Time.time + investigationTime;
         while (Time.time < end && investigated.Count < investigators.Count)
             yield return null;
 
