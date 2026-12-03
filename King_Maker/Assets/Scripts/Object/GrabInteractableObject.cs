@@ -1,7 +1,7 @@
 using UnityEngine;
 using Unity.Netcode;
 
-public class GrabInteractableObject : NetworkBehaviour, IInteractable
+public class GrabInteractableObject : NetworkBehaviour, IInteractable, IDroppable
 {
     private NetworkObject netObj;
     public NetworkVariable<bool> isHeld = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -45,6 +45,7 @@ public class GrabInteractableObject : NetworkBehaviour, IInteractable
         PlayerStateList playerState = playerObj.GetComponent<PlayerStateList>();
         PlayerCombat combat = playerObj.GetComponent<PlayerCombat>();   
         if (playerState == null) return;
+        if (isHeld.Value || playerState.isHoldingItem.Value) return;
 
         Transform playerTransform = playerObj.transform;
 
@@ -91,30 +92,53 @@ public class GrabInteractableObject : NetworkBehaviour, IInteractable
     private void PutDownServerRpc(RpcParams rpcParams = default)
     {
         ulong senderID = rpcParams.Receive.SenderClientId;
-        NetworkObject playerObj = NetworkManager.Singleton.ConnectedClients[senderID].PlayerObject;
-        PlayerCombat combat = playerObj.GetComponent<PlayerCombat>();
-        PlayerStateList playerState = playerObj.GetComponent<PlayerStateList>();
-
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(senderID, out NetworkClient client)
+        || client.PlayerObject == null)
+            return;
+        //NetworkObject playerObj = NetworkManager.Singleton.ConnectedClients[senderID].PlayerObject;
+        //PlayerCombat combat = playerObj.GetComponent<PlayerCombat>();
+        PlayerStateList playerState = client.PlayerObject.GetComponent<PlayerStateList>();
         if (playerState == null) return;
 
-        playerState.isHoldingItem.Value = false;
-        playerState.heldItemNetworkId.Value = 0;
+        if (playerState.heldItemNetworkId.Value != NetworkObjectId) return;
+        ServerDrop(playerState);
+
+        //playerState.isHoldingItem.Value = false;
+        //playerState.heldItemNetworkId.Value = 0;
+
+        //netObj.TrySetParent((NetworkObject)null, worldPositionStays: true);
+        //Rigidbody objRigid = GetComponent<Rigidbody>();
+        //if (objRigid != null)
+        //{
+        //    objRigid.isKinematic = false;
+        //}
+        //Collider collider = GetComponent<Collider>();
+        //if (collider != null)
+        //{
+        //    collider.isTrigger = false;
+        //}
+        //ItemEffectManager.Deexcute(data, combat);
+        //isHeld.Value = false;
+    }
+
+    public void ServerDrop(PlayerStateList holder)
+    {
+        if (!IsServer) return;
+        PlayerCombat combat = holder.GetComponent<PlayerCombat>();
+
+        holder.isHoldingItem.Value = false;
+        holder.heldItemNetworkId.Value = 0;
 
         netObj.TrySetParent((NetworkObject)null, worldPositionStays: true);
+
         Rigidbody objRigid = GetComponent<Rigidbody>();
-        if (objRigid != null)
-        {
-            objRigid.isKinematic = false;
-        }
-        Collider collider = GetComponent<Collider>();
-        if (collider != null)
-        {
-            collider.isTrigger = false;
-        }
+        if (objRigid != null) objRigid.isKinematic = false;
+
+        foreach (Collider col in GetComponentsInChildren<Collider>(true)) col.isTrigger = false;
+
         ItemEffectManager.Deexcute(data, combat);
         isHeld.Value = false;
     }
-
 
   
 }

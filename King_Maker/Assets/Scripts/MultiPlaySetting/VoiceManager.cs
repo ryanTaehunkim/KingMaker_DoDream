@@ -112,6 +112,9 @@ public class VoiceManager : MonoBehaviour
         if (WaitingRoomManager.Instance != null && WaitingRoomManager.Instance.IsSpawned)
             return VoiceMode.All;
 
+        
+
+
         var flow = GameFlowManager.Instance;
         if (flow == null || !flow.IsSpawned) return VoiceMode.None;
 
@@ -121,8 +124,9 @@ public class VoiceManager : MonoBehaviour
 
         if (gameTimeManager == null || !gameTimeManager.IsSpawned) return VoiceMode.None;
 
+        if (IsLocalPlayerDead()) return VoiceMode.Death;
         //게임 시작 전 로비
-        if (!flow.HasGameStarted.Value) return VoiceMode.All;
+        //if (!flow.HasGameStarted.Value) return VoiceMode.All;
 
         switch (gameTimeManager.currentPhase.Value)
         {

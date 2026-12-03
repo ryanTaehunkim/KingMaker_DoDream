@@ -2791,6 +2791,7 @@ GameObject:
   - component: {fileID: 4908621680717352016}
   - component: {fileID: 8051301346981778197}
   - component: {fileID: 309530491377392339}
+  - component: {fileID: 3478059278406856866}
   m_Layer: 6
   m_Name: Player5
   m_TagString: Untagged
@@ -3198,6 +3199,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07cf5b353d24ee141bc7cade8a5ed04d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDamageEffect
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &3478059278406856866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8973122577722607326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6448b732cf64141a5fd3c7ee3d52a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathItemDropper
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &9043132046440380492
 GameObject:

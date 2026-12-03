@@ -387,7 +387,7 @@ public class PlayerControlForNetwork : NetworkBehaviour
 
         Debug.DrawRay(ray.origin, ray.direction * interactionDistance, Color.red);
 
-        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, interactMask, QueryTriggerInteraction.Ignore)
+        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, interactMask, QueryTriggerInteraction.Collide)
         && hit.collider.CompareTag("Interactable"))
         {
             Debug.Log("감지");
